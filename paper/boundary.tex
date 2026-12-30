@@ -1,18 +1,14 @@
 \section{What the classification rules out}\label{sec:boundary}
 
 \lead{Reflection, extension and composition}
-Call a machine \emph{reflective} when one program runs any supplied
-program on itself, preserving the full call relation. An \emph{extensible}
-machine admits a log of installed values, initially empty, that can
-grow by one arbitrary entry. For each index there are a reader and an
-invoker. Whenever that index is occupied, the reader returns the entry
-without changing state and the invoker runs it on the supplied argument.
-\emph{Closure}
-means that every sequential composition is realized by a program.
-In $\T$ these properties follow from $\op{app}(\op{keep},\op{keep})$,
-the list of left children along the right spine of the snapshot, and
-$\op{seq}$. Theorem~\ref{thm:main} transports all three properties to
-every complete harness. The converse fails even with very strong tests.
+A \emph{reflective} machine has a program that runs any supplied program
+on itself, preserving the full call relation. An \emph{extensible} machine
+can push arbitrary values onto an initially empty log. Each index has
+a reader that leaves state unchanged and an invoker that runs the entry
+on a supplied argument whenever occupied. \emph{Closure} means programs
+can be sequenced. In $\T$ use $\op{app}(\op{keep},\op{keep})$, the left
+children along the snapshot's right spine, and $\op{seq}$. By
+Theorem~\ref{thm:main} every complete harness inherits these properties.
 
 \begin{prop}[A synchronous product]\label{prop:product}
 The coordinatewise product $\T\times\T$ has all three properties.
@@ -20,50 +16,60 @@ Every individual state--argument pair is the exact success set of some
 program. Yet the product fails coverage under every numbering.
 \end{prop}
 \begin{proof}
-A call succeeds precisely when both component calls succeed and their
-outputs and final snapshots are paired coordinatewise. Use two copies
-of the self-application program and compose componentwise. Zip the two
-logs, ending at the shorter one. Reading and invoking a paired position
-works in both logs, and pushing a pair adds one position to the front.
-For a prescribed state and argument, each component tests its local input
-and snapshot for equality with the prescribed ones. It returns a pair
-on equality and a malformed result otherwise. The data program exists by
-Section~\ref{sec:normal} and isolates exactly the requested point.
+Both components must succeed. Self-application and sequencing work
+componentwise. Zip the logs up to the shorter length. Reading and
+invoking then work in both logs, and pushing a pair adds one entry.
+To isolate a point, each component tests its local state and argument
+for equality with the prescribed ones, returning a pair on success and
+a malformed result otherwise (Section~\ref{sec:normal}).
 
-Now fix a program and a snapshot. The successful arguments form a
-rectangle $A\times B$. Such a set cannot omit exactly one point $(a,b)$.
-Indeed, choose $a'\ne a$ and $b'\ne b$. Success at $(a,b')$ and $(a',b)$
-forces success at $(a,b)$. In any numbering, coverage would realize the
-circuit that fails on $x=\e$ and otherwise returns the pair $\pair s x$.
-At a fixed snapshot it omits exactly the one argument numbered $\e$.
-This contradicts the rectangle property.
+At fixed program and snapshot, successful arguments form a rectangle
+$A\times B$. It cannot omit exactly one point $(a,b)$, since success at
+$(a,b')$ and $(a',b)$ for $a'\ne a$, $b'\ne b$ forces success at $(a,b)$.
+In any numbering, coverage would realize the circuit that fails at
+$x=\e$ and otherwise returns $\pair s x$, omitting exactly one point.
 \end{proof}
 
 \lead{A consequence for protected state}
-For any desired value $y$ and state $t$, the constant circuit returning
-their encoded pair gives a single program reaching $(y,t)$ from every
-state and argument. Hence every state is reachable in one call.
-Every predicate on states preserved by all successful calls is constant
-in truth value. For example, a writable user image can be modeled here
-while a protected host policy is kept outside it. If an immutable policy
-bit can take both values in the modeled state space, coverage fails.
-No conclusion about dispensing with host isolation or storage follows.
+The constant circuit returning $\pair y t$ gives a program reaching
+$(y,t)$ from every state and argument. Thus every predicate on snapshots
+preserved by all calls has constant truth value. A writable user image
+fits this condition. An immutable bit admitting both values violates
+coverage. No conclusion about dispensing with host isolation or storage follows.
+
+\begin{prop}[Pair encodings]\label{prop:flat}
+For any bijections $i,o:\D^2\to\D$, two complete machines admit a
+snapshot-fixing isomorphism and a computable simultaneous renaming of
+their flattened calls that no initial-state-preserving homomorphism
+can use as its value map.
+\end{prop}
+\begin{proof}
+Start with $\T$ and write $U(p,i(s,x))=o(y,t)$ for a call. Choose
+$y$ and $t\ne\e$. Let $h$ transpose $o(y,\e)$ and $o(y,t)$.
+Set $U'(h(p),h(z))=h(U(p,z))$, preserving undefinedness. Decode $U'$
+with the same pairings and keep $\e$ as the initial state. By coverage
+some $p_0$ always returns $(y,\e)$. Its image $h(p_0)$ always returns
+$(y,t)$. Any homomorphism with value map $h$ must therefore send
+$\e$ to $t$ by determinism.
+
+For completeness, put $A=i^{-1}hi$ and $B=o^{-1}ho$. Both swap two
+pairs, so equality tests suffice even if $i,o$ are ineffective. If $R_p$
+maps $(s,x)$ to $(y,t)$, then $h(p)$ computes $B\circ R_p\circ A^{-1}$.
+This gives effective evaluation. For a family $F_a$, generate code for
+$B^{-1}\circ F_a\circ A$ and apply $h$ to the code. Padding and matching
+now give an isomorphism fixing every snapshot. Pulling back the reference
+numberings gives completeness.
+\end{proof}
 
 \lead{Noncanonical code layouts}
-Modify $\T$ to run only the left child of any nonempty program, leaving
-the same tree intact when used as data. This change of addressing is
-many-to-one. It has a total right inverse $p\mapsto\pair p\e$.
-Precompose evaluation with the address map and postcompose code
-generation with its right inverse. These operations preserve evaluation and
-specialization in the auxiliary data language. Padding and matching
-therefore yield an isomorphism. Pulling back the reference numberings
-proves completeness.
+Let $\T$ run only the left child of each nonempty program, keeping the
+tree intact as data. This address map has a total right inverse
+$p\mapsto\pair p\e$. Precompose evaluation with the map and postcompose
+code generation with its right inverse. By Lemma~\ref{lem:uniform} this preserves
+completeness, so the modified machine is isomorphic to $\T$.
 
-In fact, every such isomorphism must move the value
-$v=\pair{\e}{\e}$ that encodes $\op{save}$. Run $v$ on itself from $\e$.
-The modified evaluator reads the left child, $\e$, and executes $\op{cons}$,
-leaving the state at $\e$. The reference evaluator executes $\op{save}$,
-leaving state $v$. An isomorphism fixing $v$ as a value would have to
-send the initial state to $v$, contradicting preservation of the initial
-state. This illustrates the scope of the classification. It determines
-the call structure while leaving code layout, cost and implementation open.
+Every such isomorphism must move $v=\pair{\e}{\e}$, the code of $\op{save}$.
+Run $v$ on itself from $\e$. The modified evaluator executes $\op{cons}$
+and leaves $\e$. The reference executes $\op{save}$ and leaves $v$.
+Fixing the value $v$ would send the initial state to $v$, a contradiction.
+The classification leaves code layout, cost and implementation open.

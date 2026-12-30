@@ -40,13 +40,22 @@ example : Complete (UniversalRedundancy.machine DataFlow.l) :=
   UniversalRedundancy.discard.1
 
 -- In the code layout example of Section 9, every isomorphism moves save.
-example (i : Recovery.Iso (UniversalRedundancy.machine DataFlow.l) T) : i.toHom.code save ≠ save := by
-  intro fixed
-  have h : (UniversalRedundancy.machine DataFlow.l).run nil save save (cell save nil) nil := Use.cons
-  have h' := i.toHom.run h
-  have base : i.toHom.state nil = nil := i.toHom.start
-  rw [base, fixed] at h'
-  exact X.noConfusion (T.det h' (show T.run nil save save save save from Use.save)).2
+example (i : Iso (UniversalRedundancy.machine DataFlow.l) T) : i.toHom.code save ≠ save :=
+  UniversalRedundancy.moves_save i
+
+-- Instantiate Section 9 with a concrete bijection and two distinct snapshots.
+example :
+    let e := Flattening.standard
+    let a := e.encode (nil, nil)
+    let b := e.encode (nil, cell nil nil)
+    let M := Flattening.machine e e a b
+    let h := Flattening.swap a b
+    (∀ p z w, Flattening.flat e e T.run p z w ↔ Flattening.flat e e M.run (h p) (h z) (h w)) ∧
+    (∃ f : Iso T M, ∀ s, f.toHom.state s = s) ∧
+    (∀ f : Iso T M, f.toHom.code ≠ h) := by
+  obtain ⟨_, _, _, _, graph, iso, fails⟩ :=
+    Flattening.counterexample Flattening.standard Flattening.standard nil (cell nil nil) (by decide)
+  exact ⟨graph, iso, fails⟩
 
 example (s : X) (e : List RichLambda.Closure) (t : RichLambda.Term) (y u : X) :
     T.run s (RichLambda.compile t) (RichLambda.env e) y u ↔
@@ -89,6 +98,7 @@ end HarnessLisp.ConjugacyCheck
 #print axioms HarnessLisp.DataMain.characterization
 #print axioms HarnessLisp.DataModel.Format.recover
 #print axioms HarnessLisp.DataModel.categorical
+#print axioms HarnessLisp.DataModel.pull_run
 #print axioms HarnessLisp.DataModel.invariant
 #print axioms HarnessLisp.DataModel.iff_iso
 #print axioms HarnessLisp.DataPad.boundary_iff
@@ -117,6 +127,12 @@ end HarnessLisp.ConjugacyCheck
 #print axioms HarnessLisp.DataWrap.program
 #print axioms HarnessLisp.DataWrap.action
 #print axioms HarnessLisp.DataWrap.header
+#print axioms HarnessLisp.Flattening.simultaneous
+#print axioms HarnessLisp.Flattening.acceptable
+#print axioms HarnessLisp.Flattening.complete
+#print axioms HarnessLisp.Flattening.constant_output
+#print axioms HarnessLisp.Flattening.obstruction
+#print axioms HarnessLisp.Flattening.counterexample
 #print axioms HarnessLisp.FlowCompile.sound
 #print axioms HarnessLisp.FlowCompile.reflectFuel
 #print axioms HarnessLisp.FlowCompile.exact_body
@@ -201,6 +217,7 @@ end HarnessLisp.ConjugacyCheck
 #print axioms HarnessLisp.UniversalRedundancy.acceptable
 #print axioms HarnessLisp.UniversalRedundancy.absorbed
 #print axioms HarnessLisp.UniversalRedundancy.discard
+#print axioms HarnessLisp.UniversalRedundancy.moves_save
 #print axioms HarnessLisp.UniversalSymmetry.moved
 #print axioms HarnessLisp.UniversalSymmetry.free
 #print axioms HarnessLisp.UniversalSymmetry.no_fixed_value

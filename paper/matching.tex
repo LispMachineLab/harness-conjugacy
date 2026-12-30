@@ -65,9 +65,10 @@ the matching. In the second row $h_d$ follows the solid arrows backwards.}
 \end{figure}
 
 \lead{Computing the matching}
-The predecessor walk is the increasing-compiler construction used for
-index isomorphism~\cite[Theorem 14.4.6]{jones}. Here the walk must work
-uniformly while $d$ is still a variable. On the $R$ side, test for a
+Converting injections into an effective bijection goes back to Myhill's
+isomorphism theorem~\cite{myhill}. Forster, Jahn and Smolka formalize
+constructive variants in Coq~\cite{forster}. We use the increasing-compiler
+construction~\cite[Theorem 14.4.6]{jones} uniformly in $d$. On the $R$ side, test for a
 $G_d$ predecessor, then an $F_d$ predecessor of that vertex. If both
 exist, repeat two steps earlier. The first failed test determines which
 side starts the component. The $S$ side can inspect its $G_d$ successor

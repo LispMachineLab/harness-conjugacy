@@ -38,6 +38,6 @@ theorem nonunique :
       (∀ x, f.toHom.code x ≠ g.toHom.code x) ∧ f ≠ g := by
   obtain ⟨u,s,m⟩ := free UniversalIso.reference
   let i : Aut T := ⟨Hom.id T,Hom.id T,fun _ => rfl,fun _ => rfl,fun _ => rfl,fun _ => rfl⟩
-  exact ⟨u,i,s,m,fun eq => m nil (congrArg (fun a : Aut T => a.toHom.code nil) eq)⟩
+  exact ⟨u,i,s,m,ne_of_apply_ne (fun a : Aut T => a.toHom.code nil) (m nil)⟩
 
 end HarnessLisp.UniversalSymmetry

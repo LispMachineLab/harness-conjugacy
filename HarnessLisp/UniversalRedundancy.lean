@@ -60,4 +60,14 @@ theorem discard : UniversalHarness.Complete (machine l) ∧
     change Use nil .cons save save save at h
     cases h
 
+/-- The left-child evaluator keeps the initial state on this call.
+    Fixing the code of `save` would force the reference evaluator to do the same. -/
+theorem moves_save (i : Iso (machine l) T) : i.toHom.code save ≠ save := by
+  intro fixed
+  have h : (machine l).run nil save save (cell save nil) nil := Use.cons
+  have h' := i.toHom.run h
+  have base : i.toHom.state nil = nil := i.toHom.start
+  rw [base, fixed] at h'
+  exact X.noConfusion (T.det h' (show T.run nil save save save save from Use.save)).2
+
 end HarnessLisp.UniversalRedundancy

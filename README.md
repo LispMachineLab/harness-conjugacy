@@ -2,17 +2,21 @@
 
 **Ryan Kung** · lispmachinelab · [ryan@lispm.ai](mailto:ryan@lispm.ai)
 
-[Read the preprint](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](HarnessLisp/UniversalIso.lean#L94) · [Lean checks](ConjugacyCheck.lean) · [Proof guide](CONJUGACY.md)
+[Read the preprint](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](HarnessLisp/UniversalIso.lean#L85) · [Lean checks](ConjugacyCheck.lean) · [Proof guide](CONJUGACY.md)
 
 A harness returns a program. Its caller stores it, reads it back, and runs it on itself. What must a translation preserve for all three uses to agree?
 
-This repository proves a classification theorem in Lean 4. Under a precise completeness condition on a single deterministic, stateful runtime, **one bijection translates programs, arguments and returned values together**. A second bijection translates snapshots and preserves the initial state.
+In Lean 4 we prove that **any two complete harnesses are isomorphic**. The software Lisp machine in this repository is one verified representative. A harness may use an entirely different implementation. The theorem preserves calls and the initial state, leaving instruction names and tree constructors open.
+
+Given numberings that witness completeness, **one computable permutation translates programs, arguments and returned values together while fixing every serialized snapshot**. The numberings themselves need not be computable. In the original coordinates we obtain a value bijection $f$ and a snapshot bijection $g$.
 
 $$
 R_H(s,p,x,y,t) \iff R_K(g(s),f(p),f(x),f(y),g(t)).
 $$
 
-Here $p$ runs on $x$ in snapshot $s$, returns $y$, and leaves snapshot $t$. A missing result represents failure or divergence. The equivalence holds for every call, including when the output becomes the next program. No quotient or distinguished instruction names are needed.
+Here $p$ runs on $x$ in snapshot $s$, returns $y$, and leaves snapshot $t$. A missing result represents failure or divergence. The equivalence includes the next call when the output becomes the program.
+
+**Scope.** Coverage makes the entire modeled snapshot [overwritable](HarnessLisp/State.lean). A host policy that can vary but cannot be changed by programs must stay outside that snapshot. The result leaves host isolation, storage and implementation costs open.
 
 ## The theorem
 
@@ -23,7 +27,7 @@ theorem characterization : Complete M ↔ Nonempty (Iso M T) :=
   ⟨necessity, fun ⟨f⟩ => invariant f reference⟩
 ```
 
-The proof [first checks the representative](HarnessLisp/UniversalIso.lean#L67) and [classifies any pair of complete machines](HarnessLisp/Conjugacy.lean). In witnessing coordinates, both directions of the value permutation are total data computations and the state coordinates stay fixed. There can be many isomorphisms. In fact [an automorphism can move every value while fixing every snapshot](HarnessLisp/UniversalSymmetry.lean#L17).
+The forward direction [constructs the matching](HarnessLisp/Conjugacy.lean) for two complete machines and applies it to the [verified representative](HarnessLisp/UniversalIso.lean#L67). The converse [pulls back its numberings](HarnessLisp/DataModel.lean#L64) along the given isomorphism. The isomorphism class is unique even though [an automorphism can move every value while fixing every snapshot](HarnessLisp/UniversalSymmetry.lean#L17).
 
 ### What “sufficiently complete” means
 
@@ -35,24 +39,25 @@ A [harness](HarnessLisp/Unmarked.lean) has two sorts, values and snapshots. Choo
 
 An [equivalent formulation](HarnessLisp/UniformHarness.lean) uses a total generator of specialized code and designates no program inside the harness. Both definitions use the [same mathematical benchmark](HarnessLisp/Flow.lean). Neither imports the reference instruction table or its evaluator. The theorem assumes that suitable numberings exist and supplies no procedure for discovering them in an arbitrary runtime.
 
-### Two ways to test the boundary
+### Where the hypotheses matter
 
 * [The synchronous product](HarnessLisp/Product.lean) of two reference machines can reflect, extend its image, compose programs and isolate any state–argument pair by a success test. It cannot implement a test that fails on exactly one argument at a fixed state. Its success sets are rectangles. The obstruction survives every renumbering.
-* [Coverage allows overwriting any modeled snapshot](HarnessLisp/State.lean). A protected bit that can take both values and is invariant under all calls would violate coverage. Host permissions, isolation, filesystem design and implementation cost are outside the classification.
-
-The preprint relates this result to the classical isomorphism theorems for acceptable numberings and stateless universal functions. The extra requirement here is to leave each serialized snapshot fixed while moving every value position together.
+* [A change in code layout](HarnessLisp/UniversalRedundancy.lean#L51) preserves completeness while forcing [every isomorphism to move the code of `save`](HarnessLisp/UniversalRedundancy.lean#L65).
+* The [pair-encoding counterexample](HarnessLisp/Flattening.lean#L167) in Section 9 works for any fixed input and output pairings. One computable permutation preserves every encoded call but cannot be the value map of a stateful isomorphism. A different isomorphism fixes every snapshot.
 
 ## Reproduce the proofs
 
-Install [Elan](https://github.com/leanprover/elan) with its executables on your path, Make, and Python 3.9 or later. The repository pins Lean 4.24.0 and imports only its standard library. The first invocation may download the toolchain.
+Install [Elan](https://github.com/leanprover/elan), Make, and Python 3.9 or later. Make looks for `lake` on your `PATH` and then in `~/.elan/bin`. The repository pins Lean 4.24.0 and imports only its standard library. The first invocation may download the toolchain.
 
 ```sh
 make check
 ```
 
-This builds the library, runs the [executable example](Demo.lean), checks [the theorem signatures](ConjugacyCheck.lean), and compares the axiom reports for 150 public theorems against the allowlist `propext`, `Classical.choice`, `Quot.sound`. The script also checks the imports of the two definitions. See `verification.log` for individual reports.
+This builds the library, runs the [executable example](Demo.lean), checks [the theorem signatures](ConjugacyCheck.lean), and compares the axiom reports for 158 public theorems against the allowlist `propext`, `Classical.choice`, `Quot.sound`. See `verification.log` for individual reports.
 
-To inspect the statements directly without the Python audit, run
+The [audit](scripts/audit.py) uses [Lean's declaration and import metadata](scripts/Audit.lean) to check the theorem list and the dependencies of both completeness definitions. Every source file under `HarnessLisp/` must be reachable from `HarnessLisp.lean`. The audit also checks for `sorry`, `admit` and new axioms, including in unused private declarations.
+
+To inspect the statements directly without the Python audit, run these commands with `lake` on your `PATH`.
 
 ```sh
 lake build
@@ -67,11 +72,11 @@ Run `make demo` for just the small example. It stores the right projection, fetc
 | --- | --- |
 | §§2–3 · Interface and reference | [Isomorphism](HarnessLisp/Isomorphism.lean), [tree evaluator](HarnessLisp/RichTree.lean), [runner](HarnessLisp/RichRunner.lean) |
 | §4 · Exact translations | [Compilation](HarnessLisp/FlowCompile.lean), [evaluation](HarnessLisp/FlowEval.lean), [commit](HarnessLisp/DataField.lean) |
-| §5 · Uniform specialization | [Internal binder](HarnessLisp/DataInternal.lean), [equivalence](HarnessLisp/UniversalIso.lean#L44) |
+| §5 · Uniform specialization | [Internal binder](HarnessLisp/DataInternal.lean), [uniformity](HarnessLisp/UniversalIso.lean#L44), [system equivalence](HarnessLisp/UniversalIso.lean#L95) |
 | §6 · Recoverable parameters | [Fresh representatives](HarnessLisp/DataFresh.lean), [padding](HarnessLisp/DataPad.lean) |
 | §7 · Matching | [Alternating paths](HarnessLisp/DataRoute.lean), [totality](HarnessLisp/DataTotal.lean) |
 | §8 · Simultaneous conjugacy | [Interpreters](HarnessLisp/DataWrap.lean), [matching calls](HarnessLisp/DataIso.lean), [transport](HarnessLisp/DataModel.lean) |
-| §9 · Scope | [Product obstruction](HarnessLisp/Product.lean), [state invariants](HarnessLisp/State.lean), [redundant encodings](HarnessLisp/UniversalRedundancy.lean) |
+| §9 · Scope | [Product obstruction](HarnessLisp/Product.lean), [state invariants](HarnessLisp/State.lean), [redundant encodings](HarnessLisp/UniversalRedundancy.lean), [flattened calls](HarnessLisp/Flattening.lean) |
 
 ## Build and cite the paper
 
@@ -82,6 +87,8 @@ To rebuild the PDF, use a TeX Live installation with pdfLaTeX, BibTeX and latexm
 ```sh
 make paper
 ```
+
+Running `make paper` also records the SHA-256 digests of the sources and PDF in [paper/SHA256SUMS](paper/SHA256SUMS). Commit these together. Before rebuilding, CI runs `make verify-paper` to detect changes to the published files. Different TeX versions can produce different PDF bytes.
 
 Run `make arxiv` to build `harness-conjugacy-arxiv.zip` for source submission. It contains the TeX sources, the style file and the compiled bibliography (`main.bbl`). To preview the submission, unpack it into an empty directory and run pdfLaTeX on `main.tex` until references stabilize.
 

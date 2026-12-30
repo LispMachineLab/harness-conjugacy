@@ -1,23 +1,23 @@
 \section{Formal artifact}\label{sec:artifact}
 
-The Lean~4 formalization~\cite{lean} uses the standard library. The
-machine interface consists of two types, an initial state, a relation
-and a proof of determinism. The definitions of completeness import
-the tree datatype and the first-order benchmark without importing
-the reference instruction set. The reference enters the proof of the
-normal form and provides the witness for the class. Table~\ref{tab:lean} maps the results to their formal statements.
+Table~\ref{tab:lean} lists the results formalized in Lean~4~\cite{lean}.
+The completeness definitions use the machine interface and tree benchmark.
+The reference evaluator enters the proof of the normal form and
+witnesses the class. Proposition~\ref{prop:flat} is checked for arbitrary
+pairings and instantiated with an explicit bijection.
 
 \begin{table}[htbp]
 \centering
 \caption{Results and their Lean declarations.}\label{tab:lean}
 \small
-\renewcommand{\arraystretch}{1.23}
+\renewcommand{\arraystretch}{1.16}
 \begin{tabularx}{\linewidth}{@{}X l@{}}
 \toprule
 \kw{Mathematical statement} & \kw{Lean declaration under \code{HarnessLisp}}\\
 \midrule
 Numbering and completeness & \code{DataModel.Format}, \code{UniversalHarness.Complete}\\
 Classification, Theorem~\ref{thm:main} & \code{UniversalIso.characterization}\\
+Uniform formulation, $\op{Programmable}(H)\iff H\iso\T$ & \code{UniversalIso.programmable\_iff}\\
 Two arbitrary complete harnesses & \code{UniversalIso.categorical}\\
 Effective maps in fixed numberings & \code{Conjugacy.effective}\\
 Evaluation and compilation & \code{FlowEval.exact\_run}, \code{FlowCompile.exact\_run}\\
@@ -29,25 +29,20 @@ Recoverable parameters & \code{DataFresh.fresh}, \code{DataPad.pad}\\
 Matching and conjugacy & \code{DataRoute.edge}, \code{DataIso.direct}\\
 Automorphism, Corollary~\ref{cor:aut} & \code{UniversalSymmetry.free}\\
 Product, Proposition~\ref{prop:product} & \code{Product.isolated}, \code{Product.no\_cover}\\
+Pair encodings, Proposition~\ref{prop:flat} & \code{Flattening.counterexample}\\
 State invariants and code layouts & \code{State.invariant}, \code{UniversalRedundancy.discard}\\
+Left-child evaluator and the code of $\op{save}$ & \code{UniversalRedundancy.moves\_save}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\lead{Reproduction}
-From the repository root, \code{make check} uses the pinned Lean 4.24.0
-toolchain, runs the example in Section~\ref{sec:ref}, checks the theorem
-statements with their quantifiers exposed, and audits their dependencies.
-The allowed axioms are \code{propext}, \code{Classical.choice} and
-\code{Quot.sound}. A bounded evaluator is provided for examples.
-Failure at one depth does not establish that a call has no result.
-The classification concerns the unbounded inductive relation.
-
-\lead{Scope of the mechanization}
-The computations in Theorem~\ref{thm:main} are witnessed in a specified
-tree calculus. We do not identify it with a machine-independent class
-by appeal to Church's thesis. The proof neither extracts a numbering
-from a runtime nor decides the universally quantified hypotheses by tests.
+\lead{Reproduction and scope}
+Run \code{make check} with Lean 4.24.0 to build the library, run the
+example and audit theorem dependencies against \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. The theorem uses the tree
+calculus of Section~\ref{sec:normal}. It provides no algorithm for finding
+numberings or deciding completeness by tests. A timeout in the bounded
+interpreter does not establish divergence.
 
 \begingroup
 \small

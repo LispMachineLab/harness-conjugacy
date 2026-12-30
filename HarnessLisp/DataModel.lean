@@ -60,18 +60,19 @@ def pull (f : Iso M N) (b : Format N) : Format M where
   put_get t := by rw [f.rightS,b.put_get]
   empty := by rw [f.toHom.start,b.empty]
 
+/-- Pulling a numbering back along an isomorphism preserves its serialized calls. -/
+theorem pull_run (f : Iso M N) (b : Format N) : (pull f b).run = b.run := by
+  funext s p x y t
+  apply propext
+  constructor
+  · intro r
+    simpa only [pull,f.rightS,f.rightX] using f.toHom.run r
+  · intro r
+    exact f.invHom.run r
+
 theorem invariant (f : Iso M N) (n : Sufficient N) : Sufficient M := by
   obtain ⟨b,h⟩ := n
-  have eq : (pull f b).run = b.run := by
-    funext s p x y t
-    apply propext
-    constructor
-    · intro r
-      have k := f.toHom.run r
-      simpa only [pull,f.rightS,f.rightX] using k
-    · intro r
-      exact f.invHom.run r
-  exact ⟨pull f b,eq.symm ▸ h⟩
+  exact ⟨pull f b,(pull_run f b).symm ▸ h⟩
 
 theorem iff_iso (n : Sufficient N) : Sufficient M ↔ Nonempty (Iso M N) :=
   ⟨fun m => categorical m n,fun ⟨f⟩ => invariant f n⟩

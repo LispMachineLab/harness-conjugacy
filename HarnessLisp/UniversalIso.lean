@@ -73,16 +73,7 @@ theorem strengthen (h : Complete M) : DataModel.Sufficient M := by
 
 theorem invariant (f : Iso M N) (h : Complete N) : Complete M := by
   obtain ⟨a,k⟩ := h
-  have eq : (DataModel.pull f a).run = a.run := by
-    funext s p x y t
-    apply propext
-    constructor
-    · intro r
-      have k := f.toHom.run r
-      simpa only [DataModel.pull,f.rightS,f.rightX] using k
-    · intro r
-      exact f.invHom.run r
-  exact ⟨DataModel.pull f a,eq.symm ▸ k⟩
+  exact ⟨DataModel.pull f a,(DataModel.pull_run f a).symm ▸ k⟩
 
 theorem categorical (m : Complete M) (n : Complete N) : Nonempty (Iso M N) :=
   DataModel.categorical (strengthen m) (strengthen n)

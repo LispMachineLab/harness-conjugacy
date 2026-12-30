@@ -1,6 +1,6 @@
 # How to match programs that can run their own results
 
-[Preprint](paper/main.pdf) · [Main theorem](HarnessLisp/UniversalIso.lean#L94) · [Completeness](HarnessLisp/UniversalHarness.lean#L57) · [Lean checks](ConjugacyCheck.lean)
+[Preprint](paper/main.pdf) · [Main theorem](HarnessLisp/UniversalIso.lean#L85) · [Completeness](HarnessLisp/UniversalHarness.lean#L57) · [Lean checks](ConjugacyCheck.lean)
 
 Suppose a program returns a value $q$. A caller stores it, retrieves it later, and runs $q$ on itself. Which translation should the caller use for $q$ at each step?
 
@@ -31,7 +31,13 @@ The theorem requires the existence of suitable numberings. It gives no algorithm
 
 Keep the numberings and effective evaluation. Replace the last two requirements by [uniform code generation](HarnessLisp/UniformHarness.lean). There is a total generator $U$ such that for every circuit $b$ one can choose a header $k$ for which $U(k,a)$ realizes the entire action of $b$ with parameter $a$. The choice of $k$ must work for every subsequent $a$.
 
-The generator may discard its argument or return the same code for different requests when their actions agree. [The equivalence proof](HarnessLisp/UniversalIso.lean#L97) constructs an internal binder from this condition. Neither definition imports the reference instruction set or evaluator. Both share the tree benchmark and the same observation interface.
+The generator may discard its argument or return the same code for different requests when their actions agree. [The equivalence proof](HarnessLisp/UniversalIso.lean#L88) constructs an internal binder from this condition. Neither definition imports the reference instruction set or evaluator. Both share the tree benchmark and the same observation interface.
+
+### Which Lean definitions to use
+
+Start with [`UniversalHarness.Complete`](HarnessLisp/UniversalHarness.lean#L57) and [`UniversalIso.characterization`](HarnessLisp/UniversalIso.lean#L85). [`Recovery.Iso`](HarnessLisp/Isomorphism.lean#L8) specifies what an isomorphism preserves. The numberings and binder predicates live in `UniversalHarness.lean` so their definitions depend only on the benchmark.
+
+The proof uses several intermediate conditions. [`DataCriterion.Acceptable`](HarnessLisp/DataCriterion.lean#L14) gives a uniform generator for data programs. [`DataFlow.Complete`](HarnessLisp/DataFlow.lean#L61) additionally asks for a recoverable parameter field. [Padding](HarnessLisp/DataPad.lean) supplies it. The corresponding existential conditions on whole machines are `DataCriterion.Complete` and `DataModel.Sufficient`. Results in `DataMain` concern this intermediate construction. Use `UniversalIso` for the theorems in the paper.
 
 ## Four steps in the proof
 
@@ -70,7 +76,8 @@ $$
 ## Consequences and limits
 
 * **The correspondence need not be unique.** An [automorphism](HarnessLisp/UniversalSymmetry.lean#L17) can fix every snapshot and move every value. No value is uniquely identifiable from the unmarked call relation and initial state alone.
-* **Code layout can change.** One [alternative evaluator](HarnessLisp/UniversalRedundancy.lean#L51) runs just the left child of every nonempty program but keeps the whole tree when used as data. Even with this many-to-one addressing scheme, a separate bijection matches the full call relations.
+* **Code layout can change.** One [alternative evaluator](HarnessLisp/UniversalRedundancy.lean#L51) runs just the left child of every nonempty program but keeps the whole tree when used as data. Even with this many-to-one addressing scheme, a separate bijection matches the full call relations. [Every such isomorphism moves the value encoding `save`](HarnessLisp/UniversalRedundancy.lean#L65).
+* **Encoding pairs can hide a state change.** For any two bijective pairings, swap the codes of outputs $(y,s_0)$ and $(y,t)$ with $t \ne s_0$. Apply that same swap to each of the three positions in the flattened graph. After decoding, a [constant program](HarnessLisp/Flattening.lean#L133) that used to leave $s_0$ now leaves $t$. The [counterexample](HarnessLisp/Flattening.lean#L167) proves both machines complete and supplies a state-fixing isomorphism, but the chosen swap cannot serve as its value map. The [concrete pairing](HarnessLisp/Pairing.lean#L30) makes room for the empty tree by shortening unary chains.
 * **Reflection alone falls short.** Completeness [implies reflection, composition and dynamic installation](HarnessLisp/UniversalFeatures.lean#L83). The [synchronous product](HarnessLisp/Product.lean) has all three capabilities. At any fixed program and snapshot its successful inputs form a rectangle. A rectangle can isolate one point but cannot omit exactly one point. Coverage requires the latter test.
 * **Coverage constrains protected state.** A constant circuit can write any requested snapshot from any starting snapshot. Thus a [state predicate preserved by every successful call](HarnessLisp/State.lean) must have the same truth value everywhere. An immutable bit with two possible values in the modeled state violates coverage. The theorem does not justify removing host isolation or storage.
 

@@ -6,11 +6,16 @@ Consider the following condition on code generation.
  \exists U\ \text{total}\quad \forall b\ \exists k\ \forall a,s,x,y,t,\qquad
  R(s,U(k,a),x,y,t)\ \Longleftrightarrow\ \act b(a,s,x,y,t).
 \end{equation}
-One generator works for all circuits. The header $k$ can depend on $b$
-but must be chosen before the parameter $a$ is known. The definition
+Write $\op{Programmable}(H)$ when a numbering gives effective evaluation
+and~\eqref{eq:uniform}. One generator serves all circuits. The header
+$k$ can depend on $b$ but must be chosen before $a$ is known. The definition
 specifies no internal program, and makes no promise about the size,
 injectivity or invertibility of $U$. It is a version of parameterization
 as used in acceptable programming systems~\cite[Section 14.3]{jones}.
+Carneiro's Lean formalization of the $s$-$m$-$n$ theorem constructs a
+primitive recursive \code{curry} on program codes~\cite[p.~12:12]{carneiro}.
+Here the generator must work for the candidate's own call relation on
+every snapshot.
 
 \begin{lem}[Uniformity]\label{lem:uniform}
 Under effective evaluation, \eqref{eq:uniform} is equivalent to coverage

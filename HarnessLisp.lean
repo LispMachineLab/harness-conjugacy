@@ -3,4 +3,5 @@ import HarnessLisp.UniversalRedundancy
 import HarnessLisp.RichLambda
 import HarnessLisp.Product
 import HarnessLisp.State
+import HarnessLisp.Flattening
 import HarnessLisp.Conjugacy
