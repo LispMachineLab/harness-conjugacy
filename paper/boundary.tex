@@ -1,0 +1,69 @@
+\section{What the classification rules out}\label{sec:boundary}
+
+\lead{Reflection, extension and composition}
+Call a machine \emph{reflective} when one program runs any supplied
+program on itself, preserving the full call relation. An \emph{extensible}
+machine admits a log of installed values, initially empty, that can
+grow by one arbitrary entry. For each index there are a reader and an
+invoker. Whenever that index is occupied, the reader returns the entry
+without changing state and the invoker runs it on the supplied argument.
+\emph{Closure}
+means that every sequential composition is realized by a program.
+In $\T$ these properties follow from $\op{app}(\op{keep},\op{keep})$,
+the list of left children along the right spine of the snapshot, and
+$\op{seq}$. Theorem~\ref{thm:main} transports all three properties to
+every complete harness. The converse fails even with very strong tests.
+
+\begin{prop}[A synchronous product]\label{prop:product}
+The coordinatewise product $\T\times\T$ has all three properties.
+Every individual state--argument pair is the exact success set of some
+program. Yet the product fails coverage under every numbering.
+\end{prop}
+\begin{proof}
+A call succeeds precisely when both component calls succeed and their
+outputs and final snapshots are paired coordinatewise. Use two copies
+of the self-application program and compose componentwise. Zip the two
+logs, ending at the shorter one. Reading and invoking a paired position
+works in both logs, and pushing a pair adds one position to the front.
+For a prescribed state and argument, each component tests its local input
+and snapshot for equality with the prescribed ones. It returns a pair
+on equality and a malformed result otherwise. The data program exists by
+Section~\ref{sec:normal} and isolates exactly the requested point.
+
+Now fix a program and a snapshot. The successful arguments form a
+rectangle $A\times B$. Such a set cannot omit exactly one point $(a,b)$.
+Indeed, choose $a'\ne a$ and $b'\ne b$. Success at $(a,b')$ and $(a',b)$
+forces success at $(a,b)$. In any numbering, coverage would realize the
+circuit that fails on $x=\e$ and otherwise returns the pair $\pair s x$.
+At a fixed snapshot it omits exactly the one argument numbered $\e$.
+This contradicts the rectangle property.
+\end{proof}
+
+\lead{A consequence for protected state}
+For any desired value $y$ and state $t$, the constant circuit returning
+their encoded pair gives a single program reaching $(y,t)$ from every
+state and argument. Hence every state is reachable in one call.
+Every predicate on states preserved by all successful calls is constant
+in truth value. For example, a writable user image can be modeled here
+while a protected host policy is kept outside it. If an immutable policy
+bit can take both values in the modeled state space, coverage fails.
+No conclusion about dispensing with host isolation or storage follows.
+
+\lead{Noncanonical code layouts}
+Modify $\T$ to run only the left child of any nonempty program, leaving
+the same tree intact when used as data. This change of addressing is
+many-to-one. It has a total right inverse $p\mapsto\pair p\e$.
+Precompose evaluation with the address map and postcompose code
+generation with its right inverse. These operations preserve evaluation and
+specialization in the auxiliary data language. Padding and matching
+therefore yield an isomorphism. Pulling back the reference numberings
+proves completeness.
+
+In fact, every such isomorphism must move the value
+$v=\pair{\e}{\e}$ that encodes $\op{save}$. Run $v$ on itself from $\e$.
+The modified evaluator reads the left child, $\e$, and executes $\op{cons}$,
+leaving the state at $\e$. The reference evaluator executes $\op{save}$,
+leaving state $v$. An isomorphism fixing $v$ as a value would have to
+send the initial state to $v$, contradicting preservation of the initial
+state. This illustrates the scope of the classification. It determines
+the call structure while leaving code layout, cost and implementation open.

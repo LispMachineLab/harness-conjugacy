@@ -1,0 +1,116 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{arxiv}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,booktabs,tabularx,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Any Sufficiently Complete Harness Is Necessarily Isomorphic to a Software Lisp Machine},
+  pdfauthor={Ryan Kung},
+  pdfsubject={A state-preserving isomorphism theorem formalized in Lean 4},
+  pdfkeywords={computability, Lisp, acceptable numberings, specialization, isomorphism, Lean 4}
+}
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\title{Any Sufficiently Complete Harness Is Necessarily\\
+       Isomorphic to a Software Lisp Machine}
+\author{Ryan Kung\\
+  \normalfont lispmachinelab\\
+  \href{mailto:ryan@lispm.ai}{\texttt{ryan@lispm.ai}}}
+\date{December 2026}
+\renewcommand{\shorttitle}{\small\textsc{Complete Harnesses and Software Lisp Machines}}
+\renewcommand{\headeright}{Ryan Kung}
+
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\lead}[1]{\paragraph{#1.}}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\op}[1]{\mathsf{#1}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\e}{\varepsilon}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\triple}[3]{\langle #1,\langle #2,#3\rangle\rangle}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\comp}{\mathsf{Complete}}
+\newcommand{\act}[1]{\mathcal{A}_{#1}}
+\newcommand{\flow}{\textsc{Flow}}
+\newcommand{\iso}{\cong}
+\setlist{leftmargin=1.9em,topsep=2pt,itemsep=2pt,parsep=0pt}
+
+\linespread{1.065}
+\raggedbottom
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We classify deterministic runtimes in which the result of one call can
+serve as the program of the next. A harness is isomorphic to a specific
+software Lisp machine exactly when it admits bijective tree numberings
+of values and states under which evaluation is effective, every partial
+state transformation specified by a first-order recursive tree circuit is
+realizable, and one program can specialize arbitrary programs to parameters.
+One computable permutation of the numbered values acts simultaneously
+on programs, arguments and results, while every numbered state stays
+fixed. We construct the permutation by padding specialized programs
+and matching two families of interpreters. The isomorphism preserves
+the call relation and initial state. It need not preserve instruction
+names or tree constructors. A synchronous product shows why reflection,
+extensibility and composition alone fall short. We formalize the
+classification and counterexample in Lean~4.
+\end{abstract}
+
+\section{When the result is the next program}
+An agent harness can let a model write a tool, store it in a workspace,
+and invoke it later. Take the model's choice as an input and consider
+the deterministic part of the runtime and the state it exposes to programs.
+Which properties of this interface force the structure of a Lisp evaluator?
+
+Suppose a harness returns a value $q$ and its caller immediately runs $q$
+on itself. A compiler that translates only the first program leaves open
+what happens to that next call. We ask for a bijection $f$ on values that
+works in all three positions, together with a bijection $g$ on states. If
+$R(s,p,x,y,t)$ means that program $p$ on $x$ takes state $s$ to state $t$
+and returns $y$, the requirement is
+\begin{equation}\label{eq:iso}
+ R_H(s,p,x,y,t)\quad\Longleftrightarrow\quad
+ R_K(g(s),f(p),f(x),f(y),g(t)).
+\end{equation}
+Thus the next call is $f(q)$ on $f(q)$. The condition also covers a value
+that has never been returned by a previous call.
+
+\lead{Relation to classical isomorphism theorems}
+Rogers' isomorphism theorem~\cite{rogers} matches acceptable numberings
+by a computable permutation of indices~\cite[Theorem 23]{vs}. The stronger,
+simultaneous renaming theorem for stateless universal functions already gives
+$U(p,x)=y\Leftrightarrow U'(f(p),f(x))=f(y)$~\cite[Theorem 30]{vs}.
+For ordinary application $p\cdot x$, Byerly studies invariance under the
+same kind of simultaneous renaming~\cite{byerly}.
+
+Treating a snapshot and an argument as a single input would give a
+permutation of whole pairs. Here we need $\mathrm{id}_S\times f$ on inputs
+and $f\times\mathrm{id}_S$ on outputs, with that same $f$ acting on programs.
+We adapt the parameterized matching argument of~\cite[pp.~51--53,
+Problem~42]{vs} to enforce this constraint. We verify a concrete Lisp
+representative and prove the converse by transporting numberings.
+The classification concerns the observable calls of a runtime. It leaves
+the choice of implementation and its cost open.
+
+\input{model}
+\input{reference}
+\input{specialization}
+\input{matching}
+\input{boundary}
+\input{artifact}
+\end{document}
