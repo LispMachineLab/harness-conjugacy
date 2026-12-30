@@ -133,6 +133,6 @@ theorem no_cover (a : DataModel.Format D) : ¬ Covers a.run := by
 theorem incomplete : ¬ Complete D := fun ⟨a, _, c, _⟩ => no_cover a c
 
 theorem different : ¬ Nonempty (Iso D T) :=
-  fun h => incomplete (UniversalIso.characterization.mpr h)
+  fun ⟨e⟩ => incomplete (UniversalIso.invariant e UniversalIso.reference)
 
 end HarnessLisp.Product

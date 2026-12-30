@@ -44,6 +44,27 @@ An [equivalent formulation](HarnessLisp/UniformHarness.lean) uses a total genera
 * [The synchronous product](HarnessLisp/Product.lean) of two reference machines can reflect, extend its image, compose programs and isolate any state–argument pair by a success test. It cannot implement a test that fails on exactly one argument at a fixed state. Its success sets are rectangles. The obstruction survives every renumbering.
 * [A change in code layout](HarnessLisp/UniversalRedundancy.lean#L51) preserves completeness while forcing [every isomorphism to move the code of `save`](HarnessLisp/UniversalRedundancy.lean#L65).
 * The [pair-encoding counterexample](HarnessLisp/Flattening.lean#L167) in Section 9 works for any fixed input and output pairings. One computable permutation preserves every encoded call but cannot be the value map of a stateful isomorphism. A different isomorphism fixes every snapshot.
+* [A second proof via Vereshchagin and Shen, Theorem 30](DIRECT_REDUCTION.md) uses several unary applications to represent one stateful call. Every simultaneous renaming of the resulting evaluators fixes the serialized snapshots under this interpretation. Separate one-call encodings cannot give the same guarantee.
+
+## Internal generation and minimum width
+
+A [separate Lean result](WIDTH.md) measures the number of live value slots at the call interface. One seed generates every value and snapshot of the reference machine. Three slots suffice for a fixed loop that represents all requests, executes every successful call and changes its controller on every cycle. Two slots cannot do this for any machine universal on readable data.
+
+The [synchronous product](HarnessLisp/WidthMinimum.lean) attains the same minimum and is not isomorphic to the reference. Values and snapshots may be arbitrarily large. This result concerns the interface and gives no ranking of runtime speed, memory use or host isolation.
+
+## Exact recovery and completeness
+
+A [finer comparison](RECOVERY.md) asks how much information the caller must retain between two calls to recover the original input and snapshot. Only the readable datum survives. The channel may replace its representation and erase the entire intermediate snapshot.
+
+For machines with effective evaluation and computable composition with each fixed suffix, the [unique optimum up to isomorphism](HarnessLisp/RelayMinimum.lean) is the reference machine. One fixed pair of programs suffices, so the caller sends zero extra bits. A second example needs two choices. The synchronized pair requires more than any finite number.
+
+[Theorem 13](paper/recovery.tex) gives the exact equivalence. In the software class, each of the following conditions implies the other two.
+
+* Some reading supports every partial data circuit. One fixed pair of programs saves the input and snapshot and recovers both from any representative of the saved datum, starting in any intervening snapshot.
+* The harness satisfies the [three completeness conditions](HarnessLisp/UniversalHarness.lean).
+* The harness is isomorphic to the reference software Lisp machine.
+
+The [first equivalence](HarnessLisp/RelayMinimum.lean#L29) uses neither isomorphism proof. It follows by inserting a data computation between saving and restoring. [Classification](HarnessLisp/UniversalIso.lean#L85) gives the last equivalence. The [joint minimum](HarnessLisp/RelayJoint.lean) is one seed, three live slots and one recovery route, with separate witnesses for each measurement.
 
 ## Reproduce the proofs
 
@@ -53,9 +74,9 @@ Install [Elan](https://github.com/leanprover/elan), Make, and Python 3.9 or late
 make check
 ```
 
-This builds the library, runs the [executable example](Demo.lean), checks [the theorem signatures](ConjugacyCheck.lean), and compares the axiom reports for 158 public theorems against the allowlist `propext`, `Classical.choice`, `Quot.sound`. See `verification.log` for individual reports.
+This builds the library, runs the [executable example](Demo.lean), checks [the theorem signatures](ConjugacyCheck.lean), and compares the axiom reports for 307 public theorems against the allowlist `propext`, `Classical.choice`, `Quot.sound`. See `verification.log` for individual reports.
 
-The [audit](scripts/audit.py) uses [Lean's declaration and import metadata](scripts/Audit.lean) to check the theorem list and the dependencies of both completeness definitions. Every source file under `HarnessLisp/` must be reachable from `HarnessLisp.lean`. The audit also checks for `sorry`, `admit` and new axioms, including in unused private declarations.
+The [audit](scripts/audit.py) checks the unary reduction for transitive dependencies on the original matching proof. It uses [Lean's declaration and import metadata](scripts/Audit.lean) to check the theorem list and the dependencies of both completeness definitions. It also checks the imports of the width and generation definitions and verifies that the main width results are independent of both isomorphism proofs. The recovery definitions exclude the reference evaluator and the preprint's completeness predicate. The audit checks that the equivalence proof uses neither classification theorem. Every source file under `HarnessLisp/` must be reachable from `HarnessLisp.lean`. The audit also checks for `sorry`, `admit` and new axioms, including in unused private declarations.
 
 To inspect the statements directly without the Python audit, run these commands with `lake` on your `PATH`.
 
@@ -77,6 +98,9 @@ Run `make demo` for just the small example. It stores the right projection, fetc
 | §7 · Matching | [Alternating paths](HarnessLisp/DataRoute.lean), [totality](HarnessLisp/DataTotal.lean) |
 | §8 · Simultaneous conjugacy | [Interpreters](HarnessLisp/DataWrap.lean), [matching calls](HarnessLisp/DataIso.lean), [transport](HarnessLisp/DataModel.lean) |
 | §9 · Scope | [Product obstruction](HarnessLisp/Product.lean), [state invariants](HarnessLisp/State.lean), [redundant encodings](HarnessLisp/UniversalRedundancy.lean), [flattened calls](HarnessLisp/Flattening.lean) |
+| §10 · Unary reduction | [Single-call obstruction](HarnessLisp/UnaryDirect.lean), [stream presentation](HarnessLisp/UnaryStreamIso.lean), [reduction](HarnessLisp/UnaryReduction.lean) |
+| §11 · Recovery and completeness | [Reading](HarnessLisp/RelayRead.lean), [stateful computation](HarnessLisp/RelayLift.lean), [specialization](HarnessLisp/SerialCode.lean), [equivalence](HarnessLisp/RelayMinimum.lean) |
+| §12 · Costs and joint minimum | [Two routes](HarnessLisp/RelayFinite.lean), [products](HarnessLisp/RelayProduct.lean), [width](HarnessLisp/WidthMinimum.lean), [joint bound](HarnessLisp/RelayJoint.lean) |
 
 ## Build and cite the paper
 

@@ -11,7 +11,7 @@ open DataFlow DataCriterion RichTree RichTree.X Unmarked Recovery
 def swap {α : Type} [DecidableEq α] (a b x : α) :=
   if x = a then b else if x = b then a else x
 
-private theorem twice {α : Type} [DecidableEq α] (a b x : α) :
+theorem twice {α : Type} [DecidableEq α] (a b x : α) :
     swap a b (swap a b x) = x := by
   by_cases xa : x = a
   · subst x

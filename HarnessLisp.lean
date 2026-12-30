@@ -5,3 +5,8 @@ import HarnessLisp.Product
 import HarnessLisp.State
 import HarnessLisp.Flattening
 import HarnessLisp.Conjugacy
+import HarnessLisp.UnaryDirect
+import HarnessLisp.UnaryReduction
+import HarnessLisp.WidthMinimum
+import HarnessLisp.WidthInfinite
+import HarnessLisp.RelayJoint

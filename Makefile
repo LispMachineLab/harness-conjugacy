@@ -29,7 +29,8 @@ verify-paper:
 arxiv: paper
 	cd paper && python3 -m zipfile -c ../harness-conjugacy-arxiv.zip \
 		main.tex model.tex reference.tex specialization.tex matching.tex \
-		boundary.tex artifact.tex arxiv.sty main.bbl
+		boundary.tex reduction.tex recovery.tex costs.tex artifact.tex \
+		arxiv.sty main.bbl
 
 clean:
 	cd paper && latexmk -c main.tex
