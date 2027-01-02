@@ -2,6 +2,8 @@
 
 **Ryan Kung** · lispmachinelab · [ryan@lispm.ai](mailto:ryan@lispm.ai)
 
+[RIST Technical Report RIST-CS-AI-2027-01](https://rist.edu.rs/papers/harness-conjugacy/) · [DOI 10.5281/zenodo.25893632](https://doi.org/10.5281/zenodo.25893632)
+
 [Read the preprint](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](HarnessLisp/UniversalIso.lean#L85) · [Lean checks](ConjugacyCheck.lean) · [Proof guide](CONJUGACY.md)
 
 A harness returns a program. Its caller stores it, reads it back, and runs it on itself. What must a translation preserve for all three uses to agree?
@@ -118,14 +120,18 @@ Run `make arxiv` to build `harness-conjugacy-arxiv.zip` for source submission. I
 
 `make all` runs both checks and typesetting. See [CITATION.cff](CITATION.cff) for citation metadata.
 
+RIST published the December 2026 preprint as a technical report on January 2, 2027. The DOI identifies the report. The accompanying Lean 4 formalization is available at [commit `3c75730`](https://github.com/LispMachineLab/harness-conjugacy/tree/3c757302b30f6ac3e7c2529d50bf1938eeccb2b8).
+
 ```bibtex
-@unpublished{kung2026harness,
-  author = {Kung, Ryan},
-  institution = {lispmachinelab},
-  title  = {Any Sufficiently Complete {Harness} Is Necessarily
-            Isomorphic to a Software {Lisp} Machine},
-  year   = {2026},
-  note   = {lispmachinelab preprint with Lean 4 formalization}
+@techreport{kung2027harness,
+  author      = {Kung, Ryan},
+  title       = {Any Sufficiently Complete {Harness} Is Necessarily
+                 Isomorphic to a Software {Lisp} Machine},
+  institution = {Ryan Institute of Science and Technology (RIST)},
+  year        = {2027},
+  number      = {RIST-CS-AI-2027-01},
+  doi         = {10.5281/zenodo.25893632},
+  url         = {https://rist.edu.rs/papers/harness-conjugacy/}
 }
 ```
 

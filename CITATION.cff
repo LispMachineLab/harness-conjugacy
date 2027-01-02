@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the preprint and its accompanying formalization."
+message: "Please cite the RIST technical report and identify the commit used for the Lean 4 formalization."
 title: "Any Sufficiently Complete Harness Is Necessarily Isomorphic to a Software Lisp Machine"
 type: software
 authors:
@@ -7,6 +7,8 @@ authors:
     given-names: Ryan
     affiliation: lispmachinelab
     email: ryan@lispm.ai
+    orcid: "https://orcid.org/0009-0000-3026-1111"
+repository-code: "https://github.com/LispMachineLab/harness-conjugacy"
 version: "0.1.0"
 license: MIT
 keywords:
@@ -16,12 +18,18 @@ keywords:
   - program specialization
   - isomorphism
 preferred-citation:
-  type: unpublished
+  type: report
   authors:
     - family-names: Kung
       given-names: Ryan
       affiliation: lispmachinelab
       email: ryan@lispm.ai
+      orcid: "https://orcid.org/0009-0000-3026-1111"
   title: "Any Sufficiently Complete Harness Is Necessarily Isomorphic to a Software Lisp Machine"
-  year: 2026
-  notes: "Preprint, with Lean 4 formalization."
+  institution:
+    name: "Ryan Institute of Science and Technology (RIST)"
+  number: "RIST-CS-AI-2027-01"
+  year: 2027
+  date-released: 2027-01-02
+  doi: "10.5281/zenodo.25893632"
+  url: "https://rist.edu.rs/papers/harness-conjugacy/"
